@@ -21,11 +21,11 @@ const findTestFiles = (dir) => {
 
 const stripLineComments = (source) => source.replace(/\/\/.*$/gm, "")
 
-const extractItBlocks = (source) => {
+const extractTestBlocks = (source) => {
   const blocks = []
-  const itCallPattern = /\bit(?:\.\w+)?\(\s*(['"`])((?:\\.|(?!\1).)*)\1/g
+  const testCallPattern = /\b(?:it|test)(?:\.\w+)?\(\s*(['"`])((?:\\.|(?!\1).)*)\1/g
   let match
-  while ((match = itCallPattern.exec(source))) {
+  while ((match = testCallPattern.exec(source))) {
     const bodyStart = source.indexOf("{", match.index)
     if (bodyStart === -1) continue
     let depth = 0
@@ -47,7 +47,7 @@ const testFiles = findTestFiles(join(__dirname, "..", "anecdotes", "src"))
 const vacuous = []
 for (const file of testFiles) {
   const source = stripLineComments(readFileSync(file, "utf-8"))
-  for (const { name, body } of extractItBlocks(source)) {
+  for (const { name, body } of extractTestBlocks(source)) {
     if (!/\bexpect\(/.test(body)) {
       vacuous.push(`${file}: "${name}"`)
     }
